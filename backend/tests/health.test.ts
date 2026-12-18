@@ -2,7 +2,10 @@ jest.mock("../src/lib/prisma", () => ({
   prisma: { $queryRaw: jest.fn() },
 }));
 jest.mock("../src/config/env", () => ({
-  env: { JWT_ACCESS_SECRET: "phase4-test-secret-0123456789-abcdefgh" },
+  env: {
+    JWT_ACCESS_SECRET: "phase4-test-secret-0123456789-abcdefgh",
+    JWT_REFRESH_SECRET: "phase5-refresh-secret-0123456789-abcdefgh",
+  },
 }));
 
 import request from "supertest";
