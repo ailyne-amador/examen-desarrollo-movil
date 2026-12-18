@@ -1,0 +1,17 @@
+import "dotenv/config";
+import { z } from "zod";
+
+const envSchema = z.object({
+  PORT: z.coerce.number().int().min(1).max(65_535),
+});
+
+const result = envSchema.safeParse(process.env);
+
+if (!result.success) {
+  const details = result.error.issues
+    .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+    .join("; ");
+  throw new Error(`Variables de entorno inválidas: ${details}`);
+}
+
+export const env = result.data;
