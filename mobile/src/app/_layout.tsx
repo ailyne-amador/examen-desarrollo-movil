@@ -22,6 +22,7 @@ function AppNavigator() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={status === 'authenticated'}>
         <Stack.Screen name="index" />
+        <Stack.Screen name="events/[id]" />
       </Stack.Protected>
       <Stack.Protected guard={status === 'unauthenticated'}>
         <Stack.Screen name="(auth)" />

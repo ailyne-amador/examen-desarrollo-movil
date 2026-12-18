@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, userEvent } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { StyleSheet } from 'react-native';
 
 import { listEvents, type EventSummary, type EventsPage } from '@/api/events.api';
@@ -8,6 +9,10 @@ import { useAuth } from '@/auth/AuthContext';
 
 jest.mock('@/auth/AuthContext', () => ({
   useAuth: jest.fn(),
+}));
+
+jest.mock('expo-router', () => ({
+  router: { navigate: jest.fn() },
 }));
 
 jest.mock('@/api/events.api', () => ({
@@ -73,7 +78,7 @@ test('muestra una tarjeta con etiqueta accesible y objetivo táctil suficiente',
     name: /Evento Cumpleaños de Ana, .*Plaza de Armas, Santiago, posición 1/,
   });
 
-  expect(card.props.accessibilityState).toEqual({ disabled: true });
+  expect(card.props.accessibilityState.disabled).toBe(false);
   expect(StyleSheet.flatten(card.props.style).minHeight).toBeGreaterThanOrEqual(48);
   expect(getByRole('button', { name: 'Crear evento' }).props.accessibilityState).toEqual({
     disabled: true,
@@ -136,4 +141,17 @@ test('actualiza los eventos con el gesto de refrescar', async () => {
   await user.pullToRefresh(getByTestId('events-list'));
 
   expect(listEvents).toHaveBeenCalledTimes(2);
+});
+
+test('abre el detalle desde la tarjeta del evento', async () => {
+  jest.mocked(listEvents).mockResolvedValueOnce(makePage([firstEvent]));
+  const user = userEvent.setup();
+  const { findByRole } = await renderScreen();
+
+  await user.press(await findByRole('button', { name: /Evento Cumpleaños de Ana/ }));
+
+  expect(router.navigate).toHaveBeenCalledWith({
+    pathname: '/events/[id]',
+    params: { id: 'event-1' },
+  });
 });

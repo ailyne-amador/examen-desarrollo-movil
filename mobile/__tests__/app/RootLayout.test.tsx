@@ -71,4 +71,5 @@ test('una sesión restaurada permite la ruta autenticada', async () => {
   const { findByText } = await render(<RootLayout />);
 
   expect(await findByText('index')).toBeTruthy();
+  expect(await findByText('events/[id]')).toBeTruthy();
 });

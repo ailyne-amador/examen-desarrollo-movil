@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { useAuth } from '@/auth/AuthContext';
@@ -60,7 +61,13 @@ export default function EventListScreen() {
           data={events}
           keyExtractor={(event) => event.id}
           renderItem={({ item, index }) => (
-            <EventCard event={item} position={index + 1} />
+            <EventCard
+              event={item}
+              position={index + 1}
+              onPress={() =>
+                router.navigate({ pathname: '/events/[id]', params: { id: item.id } })
+              }
+            />
           )}
           ItemSeparatorComponent={() => <View style={styles.separator} />}
           ListEmptyComponent={<Text style={styles.empty}>Aún no tienes eventos</Text>}
