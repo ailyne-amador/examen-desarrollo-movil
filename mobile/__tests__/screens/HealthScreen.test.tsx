@@ -2,12 +2,24 @@ import { render } from '@testing-library/react-native';
 
 import { apiClient } from '@/api/client';
 import HomeScreen from '@/app/index';
+import { useAuth } from '@/auth/AuthContext';
+
+jest.mock('@/auth/AuthContext', () => ({
+  useAuth: jest.fn(),
+}));
 
 const getRequest = jest.spyOn(apiClient, 'get');
 
 beforeEach(() => {
   getRequest.mockReset();
   apiClient.defaults.baseURL = 'http://localhost:3000/api/v1';
+  jest.mocked(useAuth).mockReturnValue({
+    status: 'authenticated',
+    user: { id: 'user-1', email: 'ana@correo.com', name: 'Ana' },
+    login: jest.fn(),
+    register: jest.fn(),
+    logout: jest.fn().mockResolvedValue(true),
+  });
 });
 
 afterAll(() => {

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { Alert, StyleSheet, Text } from 'react-native';
 
 import { apiClient } from '@/api/client';
+import { useAuth } from '@/auth/AuthContext';
 import { Button } from '@/components/ui/Button';
 import { ErrorText } from '@/components/ui/ErrorText';
 import { Loading } from '@/components/ui/Loading';
@@ -11,6 +12,7 @@ import { colors, spacing } from '@/theme';
 type ConnectionStatus = 'checking' | 'connected' | 'error';
 
 export default function HomeScreen() {
+  const { logout } = useAuth();
   const [status, setStatus] = useState<ConnectionStatus>('checking');
   const [error, setError] = useState('');
 
@@ -36,6 +38,16 @@ export default function HomeScreen() {
       };
     }
   }, []);
+
+  const handleLogout = async () => {
+    const revoked = await logout();
+    if (!revoked) {
+      Alert.alert(
+        'Sesión cerrada',
+        'No se pudo confirmar la revocación en el servidor. El token remoto podría seguir activo hasta que expire.',
+      );
+    }
+  };
 
   const checkApi = useCallback(async () => {
     setStatus('checking');
@@ -77,6 +89,7 @@ export default function HomeScreen() {
         onPress={() => void checkApi()}
         busy={status === 'checking'}
       />
+      <Button label="Cerrar sesión" onPress={() => void handleLogout()} />
     </Screen>
   );
 }

@@ -1,5 +1,36 @@
 import { Stack } from 'expo-router';
 
+import { AuthProvider, useAuth } from '@/auth/AuthContext';
+import { Loading } from '@/components/ui/Loading';
+import { Screen } from '@/components/ui/Screen';
+
+function AppNavigator() {
+  const { status } = useAuth();
+
+  if (status === 'loading') {
+    return (
+      <Screen>
+        <Loading message="Restaurando sesión" />
+      </Screen>
+    );
+  }
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={status === 'authenticated'}>
+        <Stack.Screen name="index" />
+      </Stack.Protected>
+      <Stack.Protected guard={status === 'unauthenticated'}>
+        <Stack.Screen name="(auth)" />
+      </Stack.Protected>
+    </Stack>
+  );
+}
+
 export default function RootLayout() {
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <AuthProvider>
+      <AppNavigator />
+    </AuthProvider>
+  );
 }
