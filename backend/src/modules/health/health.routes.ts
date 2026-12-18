@@ -1,7 +1,13 @@
 import { Router } from "express";
+import { prisma } from "../../lib/prisma";
 
 export const healthRouter = Router();
 
-healthRouter.get("/health", (_request, response) => {
-  response.status(200).json({ status: "ok" });
+healthRouter.get("/health", async (_request, response) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    response.status(200).json({ status: "ok", database: "ok" });
+  } catch {
+    response.status(503).json({ status: "error", database: "error" });
+  }
 });
