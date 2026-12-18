@@ -4,7 +4,7 @@ import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/d
 
 import { Button } from '@/components/ui/Button';
 import { ErrorText } from '@/components/ui/ErrorText';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, typography } from '@/theme';
 
 type PickerMode = 'date' | 'time';
 
@@ -122,9 +122,10 @@ export function DateTimeField({
               disabled={disabled}
             />
           )}
-          <Button
-            label="Cancelar selección"
-            onPress={() => setPickerMode(null)}
+            <Button
+              label="Cancelar selección"
+              variant="secondary"
+              onPress={() => setPickerMode(null)}
             disabled={disabled}
           />
         </View>
@@ -138,8 +139,8 @@ const styles = StyleSheet.create({
     gap: spacing.small,
   },
   label: {
+    ...typography.body,
     color: colors.text,
-    fontSize: 16,
     fontWeight: '600',
   },
   value: {
@@ -150,8 +151,8 @@ const styles = StyleSheet.create({
     gap: spacing.small,
   },
   stepLabel: {
+    ...typography.body,
     color: colors.text,
-    fontSize: 16,
     fontWeight: '600',
   },
 });

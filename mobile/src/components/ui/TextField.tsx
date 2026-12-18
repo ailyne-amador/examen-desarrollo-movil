@@ -1,6 +1,6 @@
 import { StyleSheet, Text, TextInput, type TextInputProps } from 'react-native';
 
-import { colors, spacing } from '@/theme';
+import { colors, radii, spacing, typography } from '@/theme';
 
 type TextFieldProps = Omit<TextInputProps, 'accessibilityLabel'> & {
   label: string;
@@ -27,9 +27,9 @@ export function TextField({
 
 const styles = StyleSheet.create({
   label: {
+    ...typography.body,
     marginBottom: spacing.small,
     color: colors.text,
-    fontSize: 16,
     fontWeight: '600',
   },
   input: {
@@ -37,9 +37,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.medium,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 8,
+    borderRadius: radii.control,
     backgroundColor: colors.surface,
     color: colors.text,
-    fontSize: 16,
+    ...typography.body,
   },
 });

@@ -15,7 +15,7 @@ import {
   type EventFormInput,
   type EventFormOutput,
 } from '@/schemas/event';
-import { colors, spacing } from '@/theme';
+import { colors, radii, spacing, typography } from '@/theme';
 
 type EventFormProps = {
   title: string;
@@ -172,12 +172,12 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.large,
   },
   title: {
+    ...typography.title,
     color: colors.text,
-    fontSize: 24,
-    fontWeight: '700',
   },
   description: {
     minHeight: 96,
     paddingTop: spacing.medium,
+    borderRadius: radii.control,
   },
 });

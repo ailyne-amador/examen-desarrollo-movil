@@ -4,6 +4,7 @@ import { Stack } from 'expo-router';
 import { AuthProvider, useAuth } from '@/auth/AuthContext';
 import { Loading } from '@/components/ui/Loading';
 import { Screen } from '@/components/ui/Screen';
+import { colors } from '@/theme';
 
 const queryClient = new QueryClient();
 
@@ -19,7 +20,14 @@ function AppNavigator() {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        headerStyle: { backgroundColor: colors.background },
+        headerTintColor: colors.primary,
+        headerTitleStyle: { color: colors.text, fontSize: 18, fontWeight: '700' },
+      }}
+    >
       <Stack.Protected guard={status === 'authenticated'}>
         <Stack.Screen name="index" />
         <Stack.Screen name="events/new" />

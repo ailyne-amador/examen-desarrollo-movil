@@ -11,7 +11,7 @@ import { ErrorText } from '@/components/ui/ErrorText';
 import { Loading } from '@/components/ui/Loading';
 import { Screen } from '@/components/ui/Screen';
 import { useEvent } from '@/hooks/useEvent';
-import { colors, spacing } from '@/theme';
+import { colors, radii, spacing, typography } from '@/theme';
 import { openMap } from '@/utils/open-map';
 
 export default function EventDetailScreen() {
@@ -106,6 +106,7 @@ export default function EventDetailScreen() {
         />
         <Button
           label="🗑️ Eliminar evento"
+          variant="secondary"
           accessibilityLabel="Eliminar evento"
           accessibilityHint="Solicita confirmación antes de eliminar el evento"
           onPress={() =>
@@ -152,9 +153,8 @@ const styles = StyleSheet.create({
     gap: spacing.medium,
   },
   name: {
+    ...typography.title,
     color: colors.text,
-    fontSize: 24,
-    fontWeight: '700',
   },
   field: {
     gap: spacing.small,
@@ -165,8 +165,8 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   value: {
+    ...typography.body,
     color: colors.text,
-    fontSize: 16,
   },
   addressButton: {
     minHeight: 48,
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
     padding: spacing.medium,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 8,
+    borderRadius: radii.control,
     backgroundColor: colors.surface,
   },
 });

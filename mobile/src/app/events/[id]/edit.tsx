@@ -75,7 +75,7 @@ export default function EditEventScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ headerShown: true, title: 'Editar evento' }} />
+      <Stack.Screen options={{ headerShown: true, title: '' }} />
       {content}
     </>
   );

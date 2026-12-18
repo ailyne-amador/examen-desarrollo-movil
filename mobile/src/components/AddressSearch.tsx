@@ -5,7 +5,7 @@ import { searchAddresses, type GeocodingResult } from '@/api/geocoding.api';
 import { Button } from '@/components/ui/Button';
 import { ErrorText } from '@/components/ui/ErrorText';
 import { TextField } from '@/components/ui/TextField';
-import { colors, spacing } from '@/theme';
+import { colors, radii, spacing, typography } from '@/theme';
 
 const attributionUrl = 'https://www.openstreetmap.org/copyright';
 
@@ -141,8 +141,8 @@ const styles = StyleSheet.create({
     gap: spacing.small,
   },
   label: {
+    ...typography.body,
     color: colors.text,
-    fontSize: 16,
     fontWeight: '600',
   },
   helper: {
@@ -159,12 +159,12 @@ const styles = StyleSheet.create({
     padding: spacing.medium,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 8,
+    borderRadius: radii.control,
     backgroundColor: colors.surface,
   },
   resultText: {
+    ...typography.body,
     color: colors.text,
-    fontSize: 16,
   },
   attribution: {
     minHeight: 48,

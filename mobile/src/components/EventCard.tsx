@@ -1,7 +1,7 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { EventSummary } from '@/api/events.api';
-import { colors, spacing } from '@/theme';
+import { colors, radii, spacing, typography } from '@/theme';
 
 type EventCardProps = {
   event: EventSummary;
@@ -25,11 +25,13 @@ export function EventCard({ event, position, onPress }: EventCardProps) {
       onPress={onPress}
       style={[styles.card, !onPress && styles.disabled]}
     >
+      <View style={styles.dateBadge}>
+        <Text accessible={false} style={styles.date}>
+          {date}
+        </Text>
+      </View>
       <Text accessible={false} style={styles.name}>
         {event.name}
-      </Text>
-      <Text accessible={false} style={styles.date}>
-        {date}
       </Text>
       <Text accessible={false} numberOfLines={2} style={styles.address}>
         {event.address}
@@ -40,25 +42,33 @@ export function EventCard({ event, position, onPress }: EventCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    minHeight: 48,
+    minHeight: 72,
     gap: spacing.small,
     padding: spacing.medium,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 8,
+    borderRadius: radii.card,
+    borderTopLeftRadius: radii.tag,
     backgroundColor: colors.surface,
   },
   disabled: {
     opacity: 0.6,
   },
+  dateBadge: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: spacing.small,
+    paddingVertical: 4,
+    borderRadius: radii.tag,
+    backgroundColor: colors.secondarySurface,
+  },
   name: {
+    ...typography.cardTitle,
     color: colors.text,
-    fontSize: 18,
-    fontWeight: '600',
   },
   date: {
-    color: colors.secondaryText,
+    color: colors.primary,
     fontSize: 14,
+    fontWeight: '700',
   },
   address: {
     color: colors.secondaryText,

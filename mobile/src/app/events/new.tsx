@@ -18,7 +18,7 @@ export default function NewEventScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ headerShown: true, title: 'Crear evento' }} />
+      <Stack.Screen options={{ headerShown: true, title: '' }} />
       <EventForm title="Crear evento" submitLabel="Crear evento" onSubmit={handleSubmit} />
     </>
   );

@@ -77,9 +77,14 @@ test('muestra una tarjeta con etiqueta accesible y objetivo táctil suficiente',
   const card = await findByRole('button', {
     name: /Evento Cumpleaños de Ana, .*Plaza de Armas, Santiago, posición 1/,
   });
+  const logoutButton = getByRole('button', { name: 'Cerrar sesión' });
 
   expect(card.props.accessibilityState.disabled).toBe(false);
   expect(StyleSheet.flatten(card.props.style).minHeight).toBeGreaterThanOrEqual(48);
+  expect(StyleSheet.flatten(logoutButton.props.style)).toMatchObject({
+    width: 'auto',
+    minHeight: 48,
+  });
   expect(getByRole('button', { name: 'Crear evento' }).props.accessibilityState.disabled).toBe(false);
 });
 

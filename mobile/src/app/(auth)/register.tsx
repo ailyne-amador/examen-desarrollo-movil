@@ -11,7 +11,7 @@ import { ErrorText } from '@/components/ui/ErrorText';
 import { Screen } from '@/components/ui/Screen';
 import { TextField } from '@/components/ui/TextField';
 import { registerSchema, type RegisterInput } from '@/schemas/auth';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, typography } from '@/theme';
 
 export default function RegisterScreen() {
   const { register } = useAuth();
@@ -111,6 +111,7 @@ export default function RegisterScreen() {
 
         <Button
           label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+          variant="secondary"
           onPress={() => setShowPassword((visible) => !visible)}
           disabled={isSubmitting}
         />
@@ -141,9 +142,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.large,
   },
   title: {
+    ...typography.display,
     color: colors.text,
-    fontSize: 28,
-    fontWeight: '700',
   },
   link: {
     minHeight: 48,
