@@ -67,9 +67,11 @@ test('una restauración fallida redirige a iniciar sesión', async () => {
   expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith('refresh_token');
 });
 
-test('una sesión restaurada permite la ruta autenticada', async () => {
+test('una sesión restaurada permite todas las rutas autenticadas de eventos', async () => {
   const { findByText } = await render(<RootLayout />);
 
   expect(await findByText('index')).toBeTruthy();
+  expect(await findByText('events/new')).toBeTruthy();
   expect(await findByText('events/[id]')).toBeTruthy();
+  expect(await findByText('events/[id]/edit')).toBeTruthy();
 });

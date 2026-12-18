@@ -80,10 +80,7 @@ test('muestra una tarjeta con etiqueta accesible y objetivo táctil suficiente',
 
   expect(card.props.accessibilityState.disabled).toBe(false);
   expect(StyleSheet.flatten(card.props.style).minHeight).toBeGreaterThanOrEqual(48);
-  expect(getByRole('button', { name: 'Crear evento' }).props.accessibilityState).toEqual({
-    disabled: true,
-    busy: false,
-  });
+  expect(getByRole('button', { name: 'Crear evento' }).props.accessibilityState.disabled).toBe(false);
 });
 
 test('muestra el estado de carga', async () => {

@@ -13,6 +13,17 @@ export type EventDetails = EventSummary & {
   longitude: number;
 };
 
+export type EventWriteInput = {
+  name: string;
+  description: string | null;
+  address: string;
+  latitude: number;
+  longitude: number;
+  osmType: string;
+  osmId: string;
+  eventDate: string;
+};
+
 export type EventsPage = {
   events: EventSummary[];
   page: number;
@@ -27,5 +38,18 @@ export async function listEvents(page: number): Promise<EventsPage> {
 
 export async function getEvent(id: string): Promise<EventDetails> {
   const { data } = await apiClient.get<EventDetails>(`/events/${id}`);
+  return data;
+}
+
+export async function createEvent(input: EventWriteInput): Promise<EventDetails> {
+  const { data } = await apiClient.post<EventDetails>('/events', input);
+  return data;
+}
+
+export async function updateEvent(
+  id: string,
+  input: EventWriteInput,
+): Promise<EventDetails> {
+  const { data } = await apiClient.put<EventDetails>(`/events/${id}`, input);
   return data;
 }

@@ -43,7 +43,7 @@ export default function EventListScreen() {
         Mis eventos
       </Text>
       <View style={styles.actions}>
-        <Button label="Crear evento" />
+        <Button label="Crear evento" onPress={() => router.navigate('/events/new')} />
         <Button label="Cerrar sesión" onPress={() => void handleLogout()} />
       </View>
       {isPending ? (

@@ -1,6 +1,6 @@
 import axios from 'axios';
 import type { ReactNode } from 'react';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
@@ -79,6 +79,15 @@ export default function EventDetailScreen() {
             </Text>
           </Pressable>
         </View>
+        <Button
+          label="Editar evento"
+          onPress={() =>
+            router.navigate({
+              pathname: '/events/[id]/edit',
+              params: { id: event.id },
+            })
+          }
+        />
       </View>
     );
   } else {
