@@ -8,7 +8,12 @@ type ErrorTextProps = {
 
 export function ErrorText({ message }: ErrorTextProps) {
   return (
-    <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>
+    <Text
+      accessibilityRole="alert"
+      accessibilityLabel={message}
+      accessibilityLiveRegion="polite"
+      style={styles.error}
+    >
       ⚠ {message}
     </Text>
   );

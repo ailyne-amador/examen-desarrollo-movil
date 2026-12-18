@@ -73,7 +73,11 @@ export function AddressSearch({
       />
 
       {selected ? (
-        <Text accessibilityLiveRegion="polite" style={styles.confirmed}>
+        <Text
+          accessibilityLabel={`Dirección confirmada: ${selected.displayName}`}
+          accessibilityLiveRegion="polite"
+          style={styles.confirmed}
+        >
           ✓ Dirección confirmada: {selected.displayName}
         </Text>
       ) : (

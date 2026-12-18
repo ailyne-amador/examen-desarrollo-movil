@@ -142,7 +142,7 @@ test('no elimina el evento al mostrar la confirmación de cancelación', async (
   const user = userEvent.setup();
   const { findByRole } = await renderScreen();
 
-  await user.press(await findByRole('button', { name: '🗑️ Eliminar evento' }));
+  await user.press(await findByRole('button', { name: 'Eliminar evento' }));
 
   const buttons = alert.mock.calls[0]?.[2];
   expect(alert).toHaveBeenCalledWith(
@@ -161,7 +161,7 @@ test('elimina el evento al confirmar e invalida la lista', async () => {
   const user = userEvent.setup();
   const { findByRole } = await renderScreen();
 
-  await user.press(await findByRole('button', { name: '🗑️ Eliminar evento' }));
+  await user.press(await findByRole('button', { name: 'Eliminar evento' }));
   alert.mock.calls[0]?.[2]?.find((button) => button.text === 'Eliminar')?.onPress?.();
 
   await waitFor(() => {
@@ -184,7 +184,7 @@ test('muestra un error si falla la eliminación', async () => {
   const user = userEvent.setup();
   const { findByRole } = await renderScreen();
 
-  await user.press(await findByRole('button', { name: '🗑️ Eliminar evento' }));
+  await user.press(await findByRole('button', { name: 'Eliminar evento' }));
   alert.mock.calls[0]?.[2]?.find((button) => button.text === 'Eliminar')?.onPress?.();
 
   await waitFor(() =>

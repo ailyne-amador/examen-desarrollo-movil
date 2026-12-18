@@ -106,6 +106,7 @@ export default function EventDetailScreen() {
         />
         <Button
           label="🗑️ Eliminar evento"
+          accessibilityLabel="Eliminar evento"
           accessibilityHint="Solicita confirmación antes de eliminar el evento"
           onPress={() =>
             Alert.alert(

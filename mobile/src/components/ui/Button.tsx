@@ -7,6 +7,7 @@ type ButtonProps = {
   onPress?: () => void;
   disabled?: boolean;
   busy?: boolean;
+  accessibilityLabel?: string;
   accessibilityHint?: string;
 };
 
@@ -15,6 +16,7 @@ export function Button({
   onPress,
   disabled = false,
   busy = false,
+  accessibilityLabel,
   accessibilityHint,
 }: ButtonProps) {
   const unavailable = disabled || busy || !onPress;
@@ -23,7 +25,7 @@ export function Button({
     <Pressable
       accessible
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: unavailable, busy }}
       android_ripple={{ color: colors.primaryPressed }}
