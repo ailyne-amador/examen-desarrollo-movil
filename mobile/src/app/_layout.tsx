@@ -1,8 +1,11 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 
 import { AuthProvider, useAuth } from '@/auth/AuthContext';
 import { Loading } from '@/components/ui/Loading';
 import { Screen } from '@/components/ui/Screen';
+
+const queryClient = new QueryClient();
 
 function AppNavigator() {
   const { status } = useAuth();
@@ -29,8 +32,10 @@ function AppNavigator() {
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <AppNavigator />
-    </AuthProvider>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <AppNavigator />
+      </AuthProvider>
+    </QueryClientProvider>
   );
 }

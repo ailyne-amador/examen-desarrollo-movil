@@ -4,7 +4,7 @@ import { colors, spacing } from '@/theme';
 
 type ButtonProps = {
   label: string;
-  onPress: () => void;
+  onPress?: () => void;
   disabled?: boolean;
   busy?: boolean;
   accessibilityHint?: string;
@@ -17,7 +17,7 @@ export function Button({
   busy = false,
   accessibilityHint,
 }: ButtonProps) {
-  const unavailable = disabled || busy;
+  const unavailable = disabled || busy || !onPress;
 
   return (
     <Pressable

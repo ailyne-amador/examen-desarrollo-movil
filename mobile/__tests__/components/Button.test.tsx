@@ -12,3 +12,10 @@ test('expone un nombre accesible y un área táctil de al menos 48 dp', async ()
     minWidth: 48,
   });
 });
+
+test('sin una acción, comunica que el botón está deshabilitado', async () => {
+  const { getByRole } = await render(<Button label="Crear evento" />);
+  const button = getByRole('button', { name: 'Crear evento' });
+
+  expect(button.props.accessibilityState).toEqual({ disabled: true, busy: false });
+});

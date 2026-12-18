@@ -1,43 +1,30 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Alert, StyleSheet, Text } from 'react-native';
+import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 
-import { apiClient } from '@/api/client';
 import { useAuth } from '@/auth/AuthContext';
+import { EventCard } from '@/components/EventCard';
 import { Button } from '@/components/ui/Button';
 import { ErrorText } from '@/components/ui/ErrorText';
 import { Loading } from '@/components/ui/Loading';
 import { Screen } from '@/components/ui/Screen';
+import { useEvents } from '@/hooks/useEvents';
 import { colors, spacing } from '@/theme';
 
-type ConnectionStatus = 'checking' | 'connected' | 'error';
-
-export default function HomeScreen() {
+export default function EventListScreen() {
   const { logout } = useAuth();
-  const [status, setStatus] = useState<ConnectionStatus>('checking');
-  const [error, setError] = useState('');
-
-  const fetchApiStatus = useCallback(async () => {
-    if (!apiClient.defaults.baseURL) {
-      return {
-        status: 'error' as const,
-        error: 'Configura EXPO_PUBLIC_API_URL en mobile/.env usando mobile/.env.example.',
-      };
-    }
-
-    try {
-      const { data } = await apiClient.get<{ status?: string }>('/health');
-      if (data?.status !== 'ok') {
-        return { status: 'error' as const, error: 'La API no confirmó el estado esperado.' };
-      }
-
-      return { status: 'connected' as const, error: '' };
-    } catch {
-      return {
-        status: 'error' as const,
-        error: 'No se pudo conectar con la API. Verifica que el backend esté activo.',
-      };
-    }
-  }, []);
+  const {
+    data,
+    isPending,
+    isError,
+    refetch,
+    hasNextPage,
+    fetchNextPage,
+    isFetching,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    isRefetchError,
+    isRefetching,
+  } = useEvents();
+  const events = data?.pages.flatMap((page) => page.events) ?? [];
 
   const handleLogout = async () => {
     const revoked = await logout();
@@ -49,65 +36,95 @@ export default function HomeScreen() {
     }
   };
 
-  const checkApi = useCallback(async () => {
-    setStatus('checking');
-    setError('');
-    const result = await fetchApiStatus();
-    setStatus(result.status);
-    setError(result.error);
-  }, [fetchApiStatus]);
-
-  useEffect(() => {
-    let active = true;
-    void fetchApiStatus().then((result) => {
-      if (!active) return;
-      setStatus(result.status);
-      setError(result.error);
-    });
-    return () => {
-      active = false;
-    };
-  }, [fetchApiStatus]);
-
   return (
     <Screen>
       <Text accessibilityRole="header" style={styles.title}>
-        Eventos
+        Mis eventos
       </Text>
-      <Text style={styles.subtitle}>Conexión con la API</Text>
-
-      {status === 'checking' && <Loading message="Comprobando conexión con la API" />}
-      {status === 'connected' && (
-        <Text accessibilityLiveRegion="polite" style={styles.success}>
-          ✓ API conectada
-        </Text>
+      <View style={styles.actions}>
+        <Button label="Crear evento" />
+        <Button label="Cerrar sesión" onPress={() => void handleLogout()} />
+      </View>
+      {isPending ? (
+        <Loading message="Cargando eventos" />
+      ) : isError && !data ? (
+        <View style={styles.errorState}>
+          <ErrorText message="No se pudieron cargar los eventos. Inténtalo de nuevo." />
+          <Button label="Reintentar" onPress={() => void refetch()} />
+        </View>
+      ) : (
+        <FlatList
+          testID="events-list"
+          style={styles.list}
+          contentContainerStyle={styles.listContent}
+          data={events}
+          keyExtractor={(event) => event.id}
+          renderItem={({ item, index }) => (
+            <EventCard event={item} position={index + 1} />
+          )}
+          ItemSeparatorComponent={() => <View style={styles.separator} />}
+          ListEmptyComponent={<Text style={styles.empty}>Aún no tienes eventos</Text>}
+          ListFooterComponent={
+            isFetchingNextPage ? (
+              <Loading message="Cargando más eventos" />
+            ) : isFetchNextPageError || isRefetchError ? (
+              <View style={styles.footerError}>
+                <ErrorText message="No se pudieron cargar los eventos. Inténtalo de nuevo." />
+                <Button
+                  label="Reintentar"
+                  onPress={() =>
+                    void (isFetchNextPageError ? fetchNextPage() : refetch())
+                  }
+                />
+              </View>
+            ) : undefined
+          }
+          onEndReached={() => {
+            if (hasNextPage && !isFetching) void fetchNextPage();
+          }}
+          onEndReachedThreshold={0.5}
+          onRefresh={() => void refetch()}
+          refreshing={isRefetching && !isFetchingNextPage}
+        />
       )}
-      {status === 'error' && <ErrorText message={error} />}
-
-      <Button
-        label="Comprobar conexión"
-        onPress={() => void checkApi()}
-        busy={status === 'checking'}
-      />
-      <Button label="Cerrar sesión" onPress={() => void handleLogout()} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   title: {
+    marginBottom: spacing.medium,
     color: colors.text,
-    fontSize: 32,
+    fontSize: 28,
     fontWeight: '700',
   },
-  subtitle: {
+  actions: {
+    gap: spacing.small,
     marginBottom: spacing.medium,
-    color: colors.secondaryText,
-    fontSize: 18,
   },
-  success: {
-    color: colors.success,
-    fontSize: 18,
-    fontWeight: '600',
+  list: {
+    flex: 1,
+  },
+  listContent: {
+    flexGrow: 1,
+    paddingBottom: spacing.medium,
+  },
+  separator: {
+    height: spacing.medium,
+  },
+  empty: {
+    marginTop: spacing.large,
+    color: colors.secondaryText,
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  errorState: {
+    flex: 1,
+    justifyContent: 'center',
+    gap: spacing.medium,
+  },
+  footerError: {
+    gap: spacing.small,
+    paddingVertical: spacing.medium,
   },
 });
