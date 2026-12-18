@@ -1,13 +1,15 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, userEvent, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { Alert } from 'react-native';
 
-import { getEvent, type EventDetails } from '@/api/events.api';
+import { deleteEvent, getEvent, type EventDetails } from '@/api/events.api';
 import EventDetailScreen from '@/app/events/[id]';
 import { openMap } from '@/utils/open-map';
 
 jest.mock('expo-router', () => ({
   Stack: { Screen: () => null },
+  router: { back: jest.fn(), navigate: jest.fn() },
   useLocalSearchParams: () => ({ id: 'event-1' }),
 }));
 
@@ -16,6 +18,7 @@ jest.mock('@/auth/AuthContext', () => ({
 }));
 
 jest.mock('@/api/events.api', () => ({
+  deleteEvent: jest.fn(),
   getEvent: jest.fn(),
 }));
 
@@ -47,6 +50,7 @@ function renderScreen() {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  jest.mocked(deleteEvent).mockResolvedValue(undefined);
   jest.mocked(getEvent).mockResolvedValue(eventDetail);
   jest.mocked(openMap).mockResolvedValue(true);
 });
@@ -131,4 +135,63 @@ test('avisa cuando no se puede abrir la ubicación', async () => {
       'No hay una aplicación disponible para mostrar esta ubicación.',
     ),
   );
+});
+
+test('no elimina el evento al mostrar la confirmación de cancelación', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  const user = userEvent.setup();
+  const { findByRole } = await renderScreen();
+
+  await user.press(await findByRole('button', { name: '🗑️ Eliminar evento' }));
+
+  const buttons = alert.mock.calls[0]?.[2];
+  expect(alert).toHaveBeenCalledWith(
+    'Eliminar evento',
+    `¿Eliminar «${eventDetail.name}»? Esta acción no se puede deshacer.`,
+    expect.any(Array),
+  );
+  expect(buttons?.[0]).toMatchObject({ text: 'Cancelar', style: 'cancel' });
+  expect(buttons?.[0]?.onPress).toBeUndefined();
+  expect(deleteEvent).not.toHaveBeenCalled();
+});
+
+test('elimina el evento al confirmar e invalida la lista', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  const invalidateQueries = jest.spyOn(queryClient, 'invalidateQueries');
+  const user = userEvent.setup();
+  const { findByRole } = await renderScreen();
+
+  await user.press(await findByRole('button', { name: '🗑️ Eliminar evento' }));
+  alert.mock.calls[0]?.[2]?.find((button) => button.text === 'Eliminar')?.onPress?.();
+
+  await waitFor(() => {
+    expect(deleteEvent).toHaveBeenCalledWith(eventDetail.id);
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['events'] });
+    expect(alert).toHaveBeenLastCalledWith(
+      'Evento eliminado',
+      'El evento se eliminó correctamente.',
+      [{ text: 'Aceptar', onPress: expect.any(Function) }],
+    );
+  });
+
+  alert.mock.calls[1]?.[2]?.[0]?.onPress?.();
+  expect(router.back).toHaveBeenCalled();
+});
+
+test('muestra un error si falla la eliminación', async () => {
+  jest.mocked(deleteEvent).mockRejectedValueOnce(new Error('Sin conexión'));
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  const user = userEvent.setup();
+  const { findByRole } = await renderScreen();
+
+  await user.press(await findByRole('button', { name: '🗑️ Eliminar evento' }));
+  alert.mock.calls[0]?.[2]?.find((button) => button.text === 'Eliminar')?.onPress?.();
+
+  await waitFor(() =>
+    expect(alert).toHaveBeenLastCalledWith(
+      'No se pudo eliminar el evento',
+      'Inténtalo de nuevo.',
+    ),
+  );
+  expect(router.back).not.toHaveBeenCalled();
 });

@@ -41,6 +41,10 @@ export async function getEvent(id: string): Promise<EventDetails> {
   return data;
 }
 
+export async function deleteEvent(id: string): Promise<void> {
+  await apiClient.delete(`/events/${id}`);
+}
+
 export async function createEvent(input: EventWriteInput): Promise<EventDetails> {
   const { data } = await apiClient.post<EventDetails>('/events', input);
   return data;

@@ -3,6 +3,9 @@ import type { ReactNode } from 'react';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { useQueryClient } from '@tanstack/react-query';
+
+import { deleteEvent } from '@/api/events.api';
 import { Button } from '@/components/ui/Button';
 import { ErrorText } from '@/components/ui/ErrorText';
 import { Loading } from '@/components/ui/Loading';
@@ -14,6 +17,7 @@ import { openMap } from '@/utils/open-map';
 export default function EventDetailScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const eventId = id ?? '';
+  const queryClient = useQueryClient();
   const { data: event, isPending, isError, error, refetch } = useEvent(eventId);
 
   const handleOpenMap = async () => {
@@ -44,6 +48,18 @@ export default function EventDetailScreen() {
       </View>
     );
   } else if (event) {
+    const handleDelete = async () => {
+      try {
+        await deleteEvent(event.id);
+        await queryClient.invalidateQueries({ queryKey: ['events'] });
+        Alert.alert('Evento eliminado', 'El evento se eliminó correctamente.', [
+          { text: 'Aceptar', onPress: () => router.back() },
+        ]);
+      } catch {
+        Alert.alert('No se pudo eliminar el evento', 'Inténtalo de nuevo.');
+      }
+    };
+
     content = (
       <View style={styles.details}>
         <Text accessibilityRole="header" style={styles.name}>
@@ -86,6 +102,24 @@ export default function EventDetailScreen() {
               pathname: '/events/[id]/edit',
               params: { id: event.id },
             })
+          }
+        />
+        <Button
+          label="🗑️ Eliminar evento"
+          accessibilityHint="Solicita confirmación antes de eliminar el evento"
+          onPress={() =>
+            Alert.alert(
+              'Eliminar evento',
+              `¿Eliminar «${event.name}»? Esta acción no se puede deshacer.`,
+              [
+                { text: 'Cancelar', style: 'cancel' },
+                {
+                  text: 'Eliminar',
+                  style: 'destructive',
+                  onPress: () => void handleDelete(),
+                },
+              ],
+            )
           }
         />
       </View>
