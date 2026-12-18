@@ -3,6 +3,7 @@ import { z } from "zod";
 
 const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65_535),
+  CORS_ORIGIN: z.string().url().default("http://localhost:8081"),
   DATABASE_URL: z.string().url(),
   TEST_DATABASE_URL: z.string().url().optional(),
   NOMINATIM_BASE_URL: z

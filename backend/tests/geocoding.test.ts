@@ -1,6 +1,7 @@
 jest.mock("../src/lib/prisma", () => ({ prisma: {} }));
 jest.mock("../src/config/env", () => ({
   env: {
+    CORS_ORIGIN: "http://localhost:8081",
     JWT_ACCESS_SECRET: "phase7-access-secret-0123456789-abcdefgh",
     JWT_REFRESH_SECRET: "phase7-refresh-secret-0123456789-abcdefgh",
     NOMINATIM_BASE_URL: "https://nominatim.openstreetmap.org",
@@ -76,7 +77,8 @@ describe("búsqueda de direcciones", () => {
 
   it("mapea resultados y usa el destino configurado con User-Agent", async () => {
     respondOnce([PLACE]);
-    const query = "https://evil.example/places";
+    const query =
+      "https://evil.example/places?q=' OR 1=1 -- <script>alert(1)</script>";
     const response = await request(app)
       .get(SEARCH_PATH)
       .query({ q: query })

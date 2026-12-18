@@ -1,6 +1,7 @@
 import { app } from "./app";
 import { env } from "./config/env";
+import { logger } from "./lib/logger";
 
 app.listen(env.PORT, () => {
-  console.log(`Servidor escuchando en el puerto ${env.PORT}`);
+  logger.info({ port: env.PORT }, "Servidor escuchando");
 });

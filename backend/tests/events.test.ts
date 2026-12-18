@@ -3,6 +3,7 @@ jest.mock("../src/lib/prisma", () => ({
 }));
 jest.mock("../src/config/env", () => ({
   env: {
+    CORS_ORIGIN: "http://localhost:8081",
     JWT_ACCESS_SECRET: "phase6-access-secret-0123456789-abcdefgh",
     JWT_REFRESH_SECRET: "phase6-refresh-secret-0123456789-abcdefgh",
   },
@@ -192,7 +193,9 @@ describe("eventos", () => {
     const owner = await createTestUser("ana@example.com");
     const invalidEvents = [
       { ...EVENT, name: "   " },
+      { ...EVENT, name: 123 },
       { ...EVENT, address: "   " },
+      { ...EVENT, latitude: "-33.4372" },
       { ...EVENT, eventDate: "no es una fecha" },
       { ...EVENT, latitude: 90.01 },
       { ...EVENT, longitude: -180.01 },
@@ -223,5 +226,24 @@ describe("eventos", () => {
       .expect(400);
 
     expect(await testPrisma.event.count()).toBe(0);
+  });
+
+  it("trata cadenas SQL y HTML como texto en los eventos", async () => {
+    const owner = await createTestUser("inyeccion@example.com");
+    const name = "' OR 1=1 -- <script>alert('x')</script>";
+    const description = '<img src=x onerror="alert(1)">';
+    const created = await request(app)
+      .post("/api/v1/events")
+      .set("Authorization", `Bearer ${owner.token}`)
+      .send({ ...EVENT, name, description })
+      .expect(201);
+    const stored = await testPrisma.event.findUnique({
+      where: { id: created.body.id },
+    });
+
+    expect(created.body.name).toBe(name);
+    expect(created.body.description).toBe(description);
+    expect(stored?.name).toBe(name);
+    expect(stored?.description).toBe(description);
   });
 });

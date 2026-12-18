@@ -1,5 +1,6 @@
 jest.mock("../src/config/env", () => ({
   env: {
+    CORS_ORIGIN: "http://localhost:8081",
     JWT_ACCESS_SECRET: "phase4-test-secret-0123456789-abcdefgh",
     JWT_REFRESH_SECRET: "phase5-refresh-secret-0123456789-abcdefgh",
   },
